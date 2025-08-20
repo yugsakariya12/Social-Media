@@ -1,12 +1,34 @@
-import React from 'react'
-import { UserButton } from '@clerk/nextjs'
+"use client"
+
+import React, { useState } from 'react'
+import { UserButton, useUser } from '@clerk/nextjs'
 import { dark } from '@clerk/themes'
+import Loader from './Loader'
 import Link from 'next/link'
 import Image from 'next/image'
 import Menu from './Menu'
+import { useUser } from '@clerk/nextjs'
+
 
 const LeftSideBar = () => {
-  return (
+  const {user,isLoaded}=useUser();
+
+const [loading,setLoading]=useState(true)
+const [userData,setUserData]=useState({})
+
+const getUser = async () => {
+  const response = await fetch(`/api/user/${user.id}`)
+  const data = await response.json()
+  setUserData(data)
+  setLoading(false)
+}
+
+useEffect(() => {
+  getUser()
+}, [user])
+
+
+  return ( loading||!isLoaded?<Loader/>:(
    <div className="h-screen left-0 top-0 sticky overflow-auto px-10 py-6 flex flex-col gap-6 max-md:hidden 2xl:w-[350px] pr-20 -webkit-scrollbar {
     width: 3px;
     height: 3px;
@@ -28,20 +50,20 @@ const LeftSideBar = () => {
             />
           </Link>
           <p className="text-small-bold">
-            Yug sakariya
+            {userData?.firstName} {userData?.lastName}
           </p>
         </div>
         <div className="flex flex-row  justify-between">
           <div className="flex flex-col items-center">
-            <p className="text-base-bold">1</p>
+            <p className="text-base-bold">{userData?.posts.length}</p>
             <p className="">Posts</p>
           </div>
           <div className="flex flex-col items-center">
-            <p className="text-base-bold">1</p>
+            <p className="text-base-bold">1{userData?.followers.length}</p>
             <p className="">Followers</p>
           </div>
           <div className="flex flex-col items-center">
-            <p className="text-base-bold">1</p>
+            <p className="text-base-bold">{userData?.following.length}</p>
             <p className="">Following</p>
           </div>
         </div>
@@ -57,7 +79,7 @@ const LeftSideBar = () => {
         <UserButton appearance={{ baseTheme: dark }} />
         <p className="text-light-1 text-green-900">Manage Account</p>
       </div>
-    </div>
+    </div>)
   );
 };
 
